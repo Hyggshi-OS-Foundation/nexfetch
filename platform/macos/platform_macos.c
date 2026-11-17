@@ -30,6 +30,9 @@ void platform_get_network(char *out, size_t size) { snprintf(out, size, "Unknown
 void platform_get_locale(char *out, size_t size) { snprintf(out, size, "en_US.UTF-8"); }
 void platform_get_swap(char *out, size_t size) { snprintf(out, size, "N/A"); }
 void platform_get_display(char *out, size_t size) { snprintf(out, size, "Retina Display"); }
+void platform_get_security(char *out, size_t size) { snprintf(out, size, "N/A"); }
+void platform_security_audit(void) { printf("Security audit is currently only supported on Linux.\n"); }
+void platform_get_packages_intel(char *out, size_t size) { snprintf(out, size, "N/A"); }
 
 #endif
 

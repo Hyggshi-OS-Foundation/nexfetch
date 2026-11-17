@@ -100,7 +100,7 @@ int module_manager_load_plugin(const char *so_path) {
 
     const char **name_ptr = (const char **)GetProcAddress(handle, "plugin_name");
     const char **key_ptr = (const char **)GetProcAddress(handle, "plugin_key");
-    void (*detect_fn)(char *, size_t) = (void (*)(char *, size_t))GetProcAddress(handle, "plugin_detect");
+    void (*detect_fn)(char *, size_t) = (void (*)(char *, size_t))(void *)GetProcAddress(handle, "plugin_detect");
 #else
     void *handle = dlopen(resolved_path, RTLD_LAZY);
     if (!handle) {

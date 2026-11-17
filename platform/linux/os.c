@@ -54,11 +54,17 @@ static int detect_hyggshi(char *custom_name, size_t custom_sz) {
 
 static const char *detect_ubuntu_flavor(void) {
     /* 1. Check installer media info */
+    if (file_has_str("/var/log/installer/media-info", "Ubuntu MATE")) return "ubuntu-mate";
+    if (file_has_str("/var/log/installer/media-info", "Ubuntu Cinnamon")) return "ubuntu-cinnamon";
+    if (file_has_str("/var/log/installer/media-info", "Ubuntu Unity")) return "ubuntu-unity";
     if (file_has_str("/var/log/installer/media-info", "Lubuntu")) return "lubuntu";
     if (file_has_str("/var/log/installer/media-info", "Kubuntu")) return "kubuntu";
     if (file_has_str("/var/log/installer/media-info", "Xubuntu")) return "xubuntu";
 
     /* 2. Check flavor-specific configuration directories */
+    if (access("/etc/xdg/xdg-ubuntu-mate", F_OK) == 0) return "ubuntu-mate";
+    if (access("/etc/xdg/xdg-ubuntucinnamon", F_OK) == 0) return "ubuntu-cinnamon";
+    if (access("/etc/xdg/xdg-ubuntu-unity", F_OK) == 0) return "ubuntu-unity";
     if (access("/etc/xdg/xdg-lubuntu", F_OK) == 0) return "lubuntu";
     if (access("/etc/xdg/xdg-kubuntu", F_OK) == 0) return "kubuntu";
     if (access("/etc/xdg/xdg-xubuntu", F_OK) == 0) return "xubuntu";
@@ -69,6 +75,12 @@ static const char *detect_ubuntu_flavor(void) {
     const char *xdg_config = getenv("XDG_CONFIG_DIRS");
 
     if (xdg_de) {
+        if (strstr(xdg_de, "MATE") || strstr(xdg_de, "mate"))
+            return "ubuntu-mate";
+        if (strstr(xdg_de, "Cinnamon") || strstr(xdg_de, "cinnamon"))
+            return "ubuntu-cinnamon";
+        if (strstr(xdg_de, "Unity") || strstr(xdg_de, "unity"))
+            return "ubuntu-unity";
         if (strstr(xdg_de, "LXQt") || strstr(xdg_de, "lxqt") || strstr(xdg_de, "Lubuntu") || strstr(xdg_de, "lubuntu"))
             return "lubuntu";
         if (strstr(xdg_de, "KDE") || strstr(xdg_de, "plasma") || strstr(xdg_de, "Kubuntu") || strstr(xdg_de, "kubuntu"))
@@ -78,12 +90,18 @@ static const char *detect_ubuntu_flavor(void) {
     }
 
     if (session) {
+        if (strstr(session, "mate")) return "ubuntu-mate";
+        if (strstr(session, "cinnamon")) return "ubuntu-cinnamon";
+        if (strstr(session, "unity")) return "ubuntu-unity";
         if (strstr(session, "lubuntu") || strstr(session, "LXQt") || strstr(session, "lxqt")) return "lubuntu";
         if (strstr(session, "kubuntu") || strstr(session, "plasma")) return "kubuntu";
         if (strstr(session, "xubuntu") || strstr(session, "xfce")) return "xubuntu";
     }
 
     if (xdg_config) {
+        if (strstr(xdg_config, "ubuntu-mate")) return "ubuntu-mate";
+        if (strstr(xdg_config, "ubuntucinnamon")) return "ubuntu-cinnamon";
+        if (strstr(xdg_config, "ubuntu-unity")) return "ubuntu-unity";
         if (strstr(xdg_config, "lubuntu")) return "lubuntu";
         if (strstr(xdg_config, "kubuntu")) return "kubuntu";
         if (strstr(xdg_config, "xubuntu")) return "xubuntu";
@@ -130,17 +148,29 @@ void platform_get_os(char *out, size_t size,
         memcpy(key, line, keylen);
         key[keylen] = '\0';
 
-        /* Value: strip trailing newline/CR and surrounding quotes. */
+        /* Value: strip trailing newline/CR and surrounding quotes (double or single). */
         char *val = eq + 1;
         size_t vlen = strlen(val);
-        if (vlen > 0 && (val[vlen-1] == '\n' || val[vlen-1] == '\r')) {
+        while (vlen > 0 && (val[vlen-1] == '\n' || val[vlen-1] == '\r' || val[vlen-1] == ' ' || val[vlen-1] == '\t')) {
             val[vlen-1] = '\0';
             vlen--;
         }
-        if (vlen >= 2 && val[0] == '"' && val[vlen-1] == '"') {
+        while (*val == ' ' || *val == '\t') {
+            val++;
+            vlen--;
+        }
+        while (vlen >= 2 && ((val[0] == '"' && val[vlen-1] == '"') || (val[0] == '\'' && val[vlen-1] == '\''))) {
             val[vlen-1] = '\0';
             val++;
             vlen -= 2;
+            while (vlen > 0 && (val[vlen-1] == ' ' || val[vlen-1] == '\t')) {
+                val[vlen-1] = '\0';
+                vlen--;
+            }
+            while (*val == ' ' || *val == '\t') {
+                val++;
+                vlen--;
+            }
         }
 
         if (keylen == 11 && strcmp(key, "PRETTY_NAME") == 0) {
@@ -222,6 +252,9 @@ void platform_get_os(char *out, size_t size,
             if (strcmp(flavor, "lubuntu") == 0) flavor_name = "Lubuntu";
             else if (strcmp(flavor, "kubuntu") == 0) flavor_name = "Kubuntu";
             else if (strcmp(flavor, "xubuntu") == 0) flavor_name = "Xubuntu";
+            else if (strcmp(flavor, "ubuntu-mate") == 0) flavor_name = "Ubuntu MATE";
+            else if (strcmp(flavor, "ubuntu-cinnamon") == 0) flavor_name = "Ubuntu Cinnamon";
+            else if (strcmp(flavor, "ubuntu-unity") == 0) flavor_name = "Ubuntu Unity";
 
             if (strncmp(out, "Ubuntu", 6) == 0) {
                 char rest[256];

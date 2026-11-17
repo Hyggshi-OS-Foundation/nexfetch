@@ -22,13 +22,23 @@ jobs:
         include:
           - name: Arch Linux
             image: archlinux:latest
+          - name: EndeavourOS
+            image: archlinux:latest
           - name: Debian
             image: debian:12
           - name: Fedora
             image: fedora:latest
+          - name: AlmaLinux
+            image: almalinux:9
           - name: Linux Mint
             image: linuxmintd/mint21.3-amd64
           - name: Ubuntu
+            image: ubuntu:24.04
+          - name: Ubuntu MATE
+            image: ubuntu:24.04
+          - name: Ubuntu Cinnamon
+            image: ubuntu:24.04
+          - name: Ubuntu Unity
             image: ubuntu:24.04
           - name: openSUSE Tumbleweed
             image: opensuse/tumbleweed:latest
@@ -59,20 +69,24 @@ jobs:
       # Install build tools using each distro's own package manager
       - name: Install dependencies (Arch-based)
         if: >
-          matrix.name == 'Arch Linux' ||
-          matrix.name == 'Manjaro'    ||
+          matrix.name == 'Arch Linux'  ||
+          matrix.name == 'EndeavourOS' ||
+          matrix.name == 'Manjaro'     ||
           matrix.name == 'CachyOS'
         run: pacman -Syu --noconfirm --needed base-devel git
 
       - name: Install dependencies (apt-based)
         if: >
-          matrix.name == 'Debian'     ||
-          matrix.name == 'Linux Mint' ||
-          matrix.name == 'Ubuntu'     ||
-          matrix.name == 'Xubuntu'   ||
-          matrix.name == 'Kubuntu'   ||
-          matrix.name == 'Lubuntu'   ||
-          matrix.name == 'CaramOS'   ||
+          matrix.name == 'Debian'          ||
+          matrix.name == 'Linux Mint'      ||
+          matrix.name == 'Ubuntu'          ||
+          matrix.name == 'Ubuntu MATE'     ||
+          matrix.name == 'Ubuntu Cinnamon' ||
+          matrix.name == 'Ubuntu Unity'    ||
+          matrix.name == 'Xubuntu'         ||
+          matrix.name == 'Kubuntu'         ||
+          matrix.name == 'Lubuntu'         ||
+          matrix.name == 'CaramOS'         ||
           matrix.name == 'Hyggshi OS'
         run: |
           apt-get update
@@ -80,8 +94,9 @@ jobs:
 
       - name: Install dependencies (Fedora / Rocky Linux)
         if: >
-          matrix.name == 'Fedora' ||
-          matrix.name == 'Rocky Linux'
+          matrix.name == 'Fedora'      ||
+          matrix.name == 'Rocky Linux' ||
+          matrix.name == 'AlmaLinux'
         run: dnf install -y gcc make git
 
       - name: Install dependencies (openSUSE Tumbleweed)
@@ -125,6 +140,27 @@ jobs:
       - name: Configure distro environment
         run: |
           case "${{ matrix.name }}" in
+            "EndeavourOS")
+              printf 'NAME="EndeavourOS"\nID=endeavouros\nID_LIKE=arch\nPRETTY_NAME="EndeavourOS"\n' > /etc/os-release
+              ;;
+            "Ubuntu MATE")
+              mkdir -p /etc/xdg/xdg-ubuntu-mate /var/log/installer
+              echo 'Ubuntu MATE 24.04.1 LTS "Noble Numbat" - Release amd64' > /var/log/installer/media-info
+              echo "XDG_CURRENT_DESKTOP=MATE" >> "$GITHUB_ENV"
+              echo "DESKTOP_SESSION=mate" >> "$GITHUB_ENV"
+              ;;
+            "Ubuntu Cinnamon")
+              mkdir -p /etc/xdg/xdg-ubuntucinnamon /var/log/installer
+              echo 'Ubuntu Cinnamon 24.04.1 LTS "Noble Numbat" - Release amd64' > /var/log/installer/media-info
+              echo "XDG_CURRENT_DESKTOP=X-Cinnamon" >> "$GITHUB_ENV"
+              echo "DESKTOP_SESSION=cinnamon" >> "$GITHUB_ENV"
+              ;;
+            "Ubuntu Unity")
+              mkdir -p /etc/xdg/xdg-ubuntu-unity /var/log/installer
+              echo 'Ubuntu Unity 24.04.1 LTS "Noble Numbat" - Release amd64' > /var/log/installer/media-info
+              echo "XDG_CURRENT_DESKTOP=Unity" >> "$GITHUB_ENV"
+              echo "DESKTOP_SESSION=ubuntu-unity" >> "$GITHUB_ENV"
+              ;;
             "Lubuntu")
               mkdir -p /etc/xdg/xdg-lubuntu /var/log/installer
               echo 'Lubuntu 24.04.1 LTS "Noble Numbat" - Release amd64' > /var/log/installer/media-info

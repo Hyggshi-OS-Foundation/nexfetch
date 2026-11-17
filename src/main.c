@@ -64,6 +64,17 @@ extern void benchmark_compare_run(void);
 /* Explain */
 extern void explain_generate(const ModuleResult *results, int count, char *out, size_t max_len);
 
+static int module_is_slow(const char *key) {
+    return key && (
+        strcmp(key, "packages") == 0 ||
+        strcmp(key, "theme")    == 0 ||
+        strcmp(key, "icons")    == 0 ||
+        strcmp(key, "font")     == 0 ||
+        strcmp(key, "display")  == 0 ||
+        strcmp(key, "security") == 0
+    );
+}
+
 #ifndef _WIN32
 typedef struct {
     void (*detect)(char *, size_t);
@@ -111,17 +122,6 @@ static void *logo_load_runner(void *arg) {
         if (w > t->max_width) t->max_width = w;
     }
     return NULL;
-}
-
-static int module_is_slow(const char *key) {
-    return key && (
-        strcmp(key, "packages") == 0 ||
-        strcmp(key, "theme")    == 0 ||
-        strcmp(key, "icons")    == 0 ||
-        strcmp(key, "font")     == 0 ||
-        strcmp(key, "display")  == 0 ||
-        strcmp(key, "security") == 0
-    );
 }
 
 /* Bound total run time so one misbehaving module -- a plugin waiting on a
