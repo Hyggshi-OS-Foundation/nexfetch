@@ -48,6 +48,11 @@ void platform_get_de(char *out, size_t size) {
         const char *colon = strchr(xdg, ':');
         const char *de = colon ? colon + 1 : xdg;
 
+        if (strstr(de, "HDE") || strstr(de, "hde") || strstr(de, "Hyggshi") || strstr(de, "hyggshi")) {
+            snprintf(out, size, "HDE");
+            util_cache_write("de", out);
+            return;
+        }
         if (strstr(de, "GNOME") || strstr(de, "gnome")) {
             char ver[64] = "";
             if (get_de_version_from_dpkg("gnome-shell", ver, sizeof(ver)) ||

@@ -8,28 +8,33 @@ ifeq ($(OS),Windows_NT)
     LDFLAGS ?=
     PLATFORM_SRC = platform/windows/platform_windows.c
     RDYNAMIC_FLAGS = -Wl,--export-all-symbols
+    CFLAGS := $(filter-out -fno-plt,$(CFLAGS))
 else
     UNAME_S := $(shell uname -s 2>/dev/null || echo Unknown)
     ifeq ($(UNAME_S),Darwin)
         TARGET = nexfetch
         LDFLAGS ?=
         PLATFORM_SRC = platform/macos/platform_macos.c
-        RDYNAMIC_FLAGS = -rdynamic
+        RDYNAMIC_FLAGS =
+        CFLAGS := $(filter-out -fno-plt,$(CFLAGS))
     else ifeq ($(findstring MINGW,$(UNAME_S)),MINGW)
         TARGET = nexfetch.exe
         LDFLAGS ?=
         PLATFORM_SRC = platform/windows/platform_windows.c
         RDYNAMIC_FLAGS = -Wl,--export-all-symbols
+        CFLAGS := $(filter-out -fno-plt,$(CFLAGS))
     else ifeq ($(findstring MSYS,$(UNAME_S)),MSYS)
         TARGET = nexfetch.exe
         LDFLAGS ?=
         PLATFORM_SRC = platform/windows/platform_windows.c
         RDYNAMIC_FLAGS = -Wl,--export-all-symbols
+        CFLAGS := $(filter-out -fno-plt,$(CFLAGS))
     else ifeq ($(findstring CYGWIN,$(UNAME_S)),CYGWIN)
         TARGET = nexfetch.exe
         LDFLAGS ?=
         PLATFORM_SRC = platform/windows/platform_windows.c
         RDYNAMIC_FLAGS = -Wl,--export-all-symbols
+        CFLAGS := $(filter-out -fno-plt,$(CFLAGS))
     else
         TARGET = nexfetch
         LDFLAGS ?= -ldl -lpthread
