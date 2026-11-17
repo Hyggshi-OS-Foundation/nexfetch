@@ -50,6 +50,8 @@ jobs:
             image: voidlinux/voidlinux:latest
           - name: Rocky Linux
             image: rockylinux:9
+          - name: CentOS Stream
+            image: quay.io/centos/centos:stream9
           - name: Xubuntu
             image: ubuntu:24.04
           - name: Kubuntu
@@ -94,9 +96,10 @@ jobs:
 
       - name: Install dependencies (Fedora / Rocky Linux)
         if: >
-          matrix.name == 'Fedora'      ||
-          matrix.name == 'Rocky Linux' ||
-          matrix.name == 'AlmaLinux'
+          matrix.name == 'Fedora'        ||
+          matrix.name == 'Rocky Linux'   ||
+          matrix.name == 'AlmaLinux'     ||
+          matrix.name == 'CentOS Stream'
         run: dnf install -y gcc make git
 
       - name: Install dependencies (openSUSE Tumbleweed)
